@@ -1,5 +1,5 @@
 using System.Text;
-using Bakery.Logic;
+using Bakery.BusinessLogic;
 
 namespace Bakery.WinForms;
 

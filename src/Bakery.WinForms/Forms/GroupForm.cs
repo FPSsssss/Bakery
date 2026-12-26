@@ -1,4 +1,4 @@
-using Bakery.Logic;
+using Bakery.BusinessLogic;
 using Bakery.Model.Models;
 
 namespace Bakery.WinForms;

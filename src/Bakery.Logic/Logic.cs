@@ -2,7 +2,7 @@ using System.Text.Json;
 using Bakery.Model.Common;
 using Bakery.Model.Models;
 
-namespace Bakery.Logic;
+namespace Bakery.BusinessLogic;
 
 /// <summary>
 /// ЕДИНЫЙ класс бизнес-логики (слой Logic по рис. 1 задания).

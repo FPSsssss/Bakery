@@ -1,5 +1,5 @@
 using System.ComponentModel;
-using Bakery.Logic;
+using Bakery.BusinessLogic;
 using Bakery.Model.Common;
 using Bakery.Model.Models;
 
