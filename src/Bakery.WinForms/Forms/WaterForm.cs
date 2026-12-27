@@ -21,15 +21,23 @@ public sealed class WaterForm : Form
 
     public WaterForm()
     {
+        DoubleBuffered = true;
+        BackColor = WarmTheme.Bg;
+        ForeColor = WarmTheme.Text;
+        Font = WarmTheme.Body;
         Text = "Новая вода — каталог";
         StartPosition = FormStartPosition.CenterParent;
         FormBorderStyle = FormBorderStyle.FixedDialog;
         MaximizeBox = false;
         MinimizeBox = false;
-        ClientSize = new Size(460, 410);
+        ShowInTaskbar = false;
+        ClientSize = new Size(580, 566);
 
         ConfigureControls();
-        BuildLayout();
+        BuildBody();
+        BuildFooter();
+        WarmUi.AddDialogHeader(this, "≈", "Новая вода",
+            "Каталог воды · пополнение справочника исходного сырья");
     }
 
     public string WaterName => _nameBox.Text.Trim();
@@ -69,61 +77,81 @@ public sealed class WaterForm : Form
         _priceBox.Value = 1.00m;
     }
 
-    private void BuildLayout()
+    private void BuildFooter()
     {
+        var okButton = WarmUi.PrimaryButton("Добавить в каталог", 186);
+        okButton.Click += OnOkClicked;
+        var cancelButton = WarmUi.SecondaryButton("Отмена", 116);
+        cancelButton.DialogResult = DialogResult.Cancel;
+        WarmUi.AddFooter(this, okButton, cancelButton);
+        AcceptButton = okButton;
+        CancelButton = cancelButton;
+    }
+
+    private void BuildBody()
+    {
+        var body = new Panel
+        {
+            Dock = DockStyle.Fill,
+            BackColor = WarmTheme.Bg,
+            Padding = new Padding(20, 14, 20, 10)
+        };
+        var card = new RoundedPanel
+        {
+            Dock = DockStyle.Fill,
+            BackColor = WarmTheme.Surface,
+            BorderColor = WarmTheme.Border,
+            CornerRadius = 16,
+            Padding = new Padding(18, 12, 18, 12)
+        };
         var table = new TableLayoutPanel
         {
             Dock = DockStyle.Fill,
             ColumnCount = 2,
-            Padding = new Padding(12),
-            AutoSize = true
+            RowCount = 7,
+            BackColor = WarmTheme.Surface,
+            Margin = new Padding(0)
         };
-        table.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 34));
-        table.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 66));
+        table.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 196));
+        table.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
 
-        var rows = new (string Label, Control Control)[]
+        var rows = new (string Label, Control Input)[]
         {
-            ("Название:", _nameBox),
-            ("Источник:", _sourceBox),
-            ("pH (0–14):", _phBox),
-            ("Жёсткость, мг-экв/л:", _hardnessBox),
-            ("Температура, °C:", _temperatureBox),
-            ("Цена за литр, руб:", _priceBox),
-            ("Производитель:", _manufacturerBox)
+            ("Название", _nameBox),
+            ("Источник", _sourceBox),
+            ("pH (0–14)", _phBox),
+            ("Жёсткость, мг-экв/л", _hardnessBox),
+            ("Температура, °C", _temperatureBox),
+            ("Цена за литр, руб.", _priceBox),
+            ("Производитель", _manufacturerBox)
         };
 
         for (var i = 0; i < rows.Length; i++)
         {
-            table.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-            table.Controls.Add(new Label
+            table.RowStyles.Add(new RowStyle(SizeType.Percent, 100f / rows.Length));
+            var label = new Label
             {
                 Text = rows[i].Label,
+                Font = WarmTheme.BodyBold,
+                ForeColor = WarmTheme.PrimaryDark,
+                BackColor = WarmTheme.Surface,
                 AutoSize = true,
                 Anchor = AnchorStyles.Left,
-                Margin = new Padding(4, 10, 8, 4)
-            }, 0, i);
-            rows[i].Control.Anchor = AnchorStyles.Left | AnchorStyles.Right;
-            rows[i].Control.Margin = new Padding(4, 6, 8, 4);
-            table.Controls.Add(rows[i].Control, 1, i);
+                Margin = new Padding(0),
+                UseMnemonic = false
+            };
+            var host = new InputHost(rows[i].Input, 36)
+            {
+                Anchor = AnchorStyles.Left | AnchorStyles.Right,
+                Width = 300
+            };
+            table.Controls.Add(label, 0, i);
+            table.Controls.Add(host, 1, i);
         }
 
-        var buttons = new FlowLayoutPanel
-        {
-            Dock = DockStyle.Bottom,
-            FlowDirection = FlowDirection.RightToLeft,
-            Padding = new Padding(12),
-            AutoSize = true
-        };
-        var cancelButton = new Button { Text = "Отмена", DialogResult = DialogResult.Cancel, Width = 110 };
-        var okButton = new Button { Text = "OK", Width = 110 };
-        okButton.Click += OnOkClicked;
-        buttons.Controls.Add(okButton);
-        buttons.Controls.Add(cancelButton);
-
-        Controls.Add(table);
-        Controls.Add(buttons);
-        AcceptButton = okButton;
-        CancelButton = cancelButton;
+        card.Controls.Add(table);
+        body.Controls.Add(card);
+        Controls.Add(body);
     }
 
     private void OnOkClicked(object? sender, EventArgs e)
